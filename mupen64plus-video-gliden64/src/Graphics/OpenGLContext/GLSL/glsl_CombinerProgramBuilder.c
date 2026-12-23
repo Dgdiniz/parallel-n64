@@ -153,13 +153,15 @@ static const char *const vs_textured_rect[] = {
 	"SHADE OUT lowp vec4 vShadeColor;							\n"
 	"OUT highp vec2 vTexCoord0;						\n"
 	"OUT highp vec2 vTexCoord1;						\n"
+	"OUT mediump vec2 vLodTexCoord;						\n"
 	"uniform lowp vec4 uRectColor;						\n"
 	"void main()										\n"
 	"{													\n"
 	"  gl_Position = aRectPosition;						\n"
 	"  vShadeColor = uRectColor;						\n"
 	"  vTexCoord0 = aTexCoord0;							\n"
-	"  vTexCoord1 = aTexCoord1;							\n",
+	"  vTexCoord1 = aTexCoord1;							\n"
+	"  vLodTexCoord = vec2(0.0);							\n",
 	NULL
 };
 
