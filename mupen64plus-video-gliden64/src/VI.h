@@ -31,6 +31,7 @@ struct VIInfo
 	u32 lastOrigin;
 	bool interlaced;
 	bool PAL;
+	u32 extent; /* the height the VI reads of the picture, in 1024ths of a row */
 };
 
 extern VIInfo VI;

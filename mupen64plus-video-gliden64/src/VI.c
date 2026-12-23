@@ -10,7 +10,7 @@
 #include "Config.h"
 #include "gli_framebuffer.h"
 
-VIInfo VI = { 0, 0, 0, 0, 0.0f, 0.0f, (u32)-1, false, false };
+VIInfo VI = { 0, 0, 0, 0, 0.0f, 0.0f, (u32)-1, false, false, 0 };
 
 u16 gli_VI_GetMaxBufferHeight(u16 _width)
 {
@@ -43,6 +43,7 @@ void gli_VI_UpdateSize(void)
 		VI.widthPrev = VI.width;
 
 	VI.real_height = vEnd > vStart ? (((vEnd - vStart) >> 1) * vScale) >> 10 : 0;
+	VI.extent = vEnd > vStart ? ((vEnd - vStart) >> 1) * vScale + _SHIFTR(*REG.VI_Y_SCALE, 16, 12) : 0;
 	VI.width = *REG.VI_WIDTH;
 	VI.interlaced = (*REG.VI_STATUS & 0x40) != 0;
 

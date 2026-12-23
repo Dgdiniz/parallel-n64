@@ -9,7 +9,8 @@
  * address, or the one marks were made in, a colour frame buffer always and
  * others only with copyFromRDRAM on and no FBInfo; not to 8-bit buffers,
  * nor one whose start the RDP has drawn since; Resident Evil 2's hack
- * leaves RDP buffers alone and bounds the height. The pixels are taken
+ * leaves RDP buffers alone and copies the rows that are shown, which
+ * VIUpdate.c counts from the game's own registers. The pixels are taken
  * whole or by the marks, put in a float or 565 texture's format, and, when
  * any is not zero, drawn as a copy-mode textured rect into the buffer with
  * blending, no depth test and no scissor, through tile 0 of nothing, then
@@ -28,6 +29,7 @@
 #include "gli_framebuffer.h"
 #include "gli_fb_rdram.h"
 #include "gli_rdram_to_color.h"
+#include "gli_vi_update.h"
 #include "gli_textures.h"
 #include "gli_tex.h"
 #include "gli_combiner.h"
@@ -420,6 +422,7 @@ static void test_re2(void)
 	buffers[0].fb.m_cfb = 0;
 	maxBufferHeight = 90;
 	VI.real_height = 60;
+	VI.extent = 60 * 1024 + 768;
 	reset();
 	gli_r2cb_copy_from_rdram(0x1100, 0);
 	config.frameBufferEmulation.copyFromRDRAM = 1;
@@ -428,18 +431,18 @@ static void test_re2(void)
 	let_go();
 	buffers[0].fb.m_cfb = 1;
 	gli_r2cb_copy_from_rdram(0x1100, 0);
-	check(copyImage == 1 && lastH == 64, "RE2: past the start, the VI's height and four rows");
+	check(copyImage == 1 && lastH == 61, "RE2: past the start, the rows the VI reads, the part of one it ends on whole");
 	buffers[0].fb.m_height = 50;
 	gli_r2cb_copy_from_rdram(0x1100, 0);
 	check(lastH == 50, "RE2: no more than the buffer's height");
 	gli_r2cb_copy_from_rdram(0x1000, 0);
-	check(lastH == 64, "RE2: at the start, the VI's and four");
-	maxBufferHeight = 62;
+	check(lastH == 61, "RE2: at the start, the rows the VI reads");
+	maxBufferHeight = 58;
 	gli_r2cb_copy_from_rdram(0x1000, 0);
-	check(lastH == 62, "RE2: no more than the VI could show");
+	check(lastH == 58, "RE2: no more than the VI could show");
 	buffers[0].fb.m_height = 0;
 	gli_r2cb_copy_from_rdram(0x1100, 0);
-	check(copyImage == 5 && lastH == 62, "RE2: a buffer of no height bounded by the VI");
+	check(copyImage == 5 && lastH == 58, "RE2: a buffer of no height bounded by the VI");
 	buffers[0].fb.m_cfb = 0;
 	gli_r2cb_copy_from_rdram(0x1100, 1);
 	check(copyImage == 6, "RE2: a colour frame buffer copied into an RDP one");
@@ -450,7 +453,7 @@ static void test_re2(void)
 	maxBufferHeight = 90;
 	reset();
 	gli_r2cb_copy_buffer_from_rdram(&buffers[0]);
-	check(copyImage == 1 && lastH == 64 && lastFull, "RE2: a buffer, to the VI's height and four, opaque");
+	check(copyImage == 1 && lastH == 61 && lastFull, "RE2: a buffer, the rows the VI reads, opaque");
 	VI.real_height = 0;
 	gli_r2cb_copy_buffer_from_rdram(&buffers[0]);
 	check(lastH == 90, "RE2: no VI height, the most it could show");
@@ -464,6 +467,40 @@ static void test_re2(void)
 	check(copyImage == 3, "the buffer form keeps nothing");
 	gli_r2cb_copy_from_rdram(0x1100, 1);
 	check(lastH == 90, "no hack past the start: the most the VI could show");
+}
+
+/* the rows of a buffer shown, from the registers of the game's own modes:
+ * @_lines of the screen, @_yAdd 1024ths of a row a line, the origin @_origin
+ * pixels into a buffer @_width wide with room for @_room rows */
+static void re2_shows(u32 _width, u32 _lines, u32 _yAdd, u32 _origin, int _lower, u32 _room, s32 _first, s32 _end, const char *_what)
+{
+	gli_vi_result r;
+	gli_vi_source_rect o;
+	memset(&r, 0, sizeof(r));
+	r.vi_vres = _lines;
+	r.vi_hres = 640;
+	r.vi_v_start = 13;
+	r.vi_y_add = _yAdd;
+	r.vi_x_add = _width * 1024 / 640;
+	r.vi_width = _width;
+	r.vi_lowerfield = (u8)_lower;
+	r.vi_origin = 0x1000 + _origin * 2;
+	gli_vi_source(&r, 0x1000, _width, _room, G_IM_SIZ_16b, 2.0f, _room * 2, &o);
+	check(o.srcY0 == _first && o.srcY0 + o.srcHeight == _end, _what);
+}
+
+static void test_re2_rows(void)
+{
+	config.generalEmulation.hacks = hack_RE2;
+	re2_shows(264, 157, 768, 0, 0, 240, 0, 118, "RE2: a film, 117.75 rows: the last one whole and none under it");
+	re2_shows(264, 182, 768, 0, 0, 240, 0, 140, "RE2: a film with subtitles, 136.5 rows: to the end of the text");
+	re2_shows(328, 214, 1024, 324, 0, 480, 0, 215, "RE2: a room, its origin four pixels before row 1");
+	re2_shows(436, 218, 1792, 432, 1, 480, 0, 383, "RE2: an interlaced room, one field");
+	re2_shows(436, 218, 1792, 868, 0, 480, 0, 383, "RE2: and the other, the same rows");
+	re2_shows(320, 237, 1024, 316, 0, 240, 0, 238, "RE2: a menu");
+	re2_shows(328, 214, 1024, 324, 0, 214, 0, 214, "RE2: no more than the texture holds");
+	config.generalEmulation.hacks = 0;
+	re2_shows(328, 214, 1024, 324, 0, 480, 0, 214, "no hack: the VI's height, rounded down");
 }
 
 /* the upload buffer holds four bytes a pixel for a narrower format */
@@ -499,6 +536,7 @@ int main(void)
 	test_marks();
 	test_copy();
 	test_re2();
+	test_re2_rows();
 	test_upload_buffer();
 	gli_r2cb_destroy();
 	check(texRemoved == 2, "destroyed: its texture dropped");

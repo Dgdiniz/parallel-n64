@@ -125,6 +125,19 @@ int gli_vi_update(gli_vi_state *_s, gli_vi_result *_r)
 	return 1;
 }
 
+u32 gli_vi_re2_rows(u32 _extent)
+{
+	/* The films with subtitles are 136 rows tall and the second line of text
+	 * runs to row 137.8. What is under it is clean to row 140: past that it is
+	 * memory nobody drew. */
+	if ((_extent >> 10) == 136)
+		return 140;
+
+	/* Everywhere else the picture ends where the VI stops reading, and the row
+	 * it stops inside is still the picture's */
+	return (_extent + 1023) >> 10;
+}
+
 void gli_vi_source(const gli_vi_result *_r, u32 _bufStart, u32 _bufWidth, u32 _bufHeight,
 		u32 _bufSize, f32 _bufScale, u32 _texRealHeight, gli_vi_source_rect *_o)
 {
@@ -164,11 +177,16 @@ void gli_vi_source(const gli_vi_result *_r, u32 _bufStart, u32 _bufWidth, u32 _b
 		srcWidth = _r->vi_width;
 	srcHeight = _r->vi_width * ((_r->vi_vres * _r->vi_y_add + _r->vi_y_start) >> 10) / _bufWidth;
 
-	/* Resident Evil 2: four more rows so the second subtitle line is not cut,
-	 * as far as the texture holds them */
+	/* Resident Evil 2: every row the VI reads and none under them, where the
+	 * game leaves memory it never drew. The rooms put the VI's origin four
+	 * pixels before their first row, to set the picture to the right, so what is
+	 * shown starts a row early and ends a row later than it is tall. */
 	if ((config.generalEmulation.hacks & hack_RE2) != 0) {
-		if ((s32)ceilf((f32)(srcY0 + srcHeight + 4) * _bufScale) <= (s32)_texRealHeight)
-			srcHeight += 4;
+		const s32 rows = (s32)(_r->vi_width *
+			gli_vi_re2_rows(_r->vi_vres * _r->vi_y_add + _r->vi_y_start) / _bufWidth) +
+			(XoffsetRight > 0 ? 1 : 0);
+		if ((s32)ceilf((f32)(srcY0 + rows) * _bufScale) <= (s32)_texRealHeight)
+			srcHeight = rows;
 	}
 
 	_o->srcY0 = srcY0;

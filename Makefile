@@ -2792,11 +2792,11 @@ test_gliden64_glsl_special$(EXE_EXT): tools/test_gliden64_glsl_special.c tools/t
 		tools/test_gliden64_glsl_special.c $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLSL/glsl_SpecialShadersFactory.c $(VIDEODIR_GLIDEN64)/src/Graphics/OpenGLContext/GLSL/glsl_FXAA.c -o $@ $(CHECK_LDFLAGS) $(CHECK_SANITIZE)
 
 test_gliden64_rdram_to_cb$(EXE_EXT): tools/test_gliden64_rdram_to_cb.c $(VIDEODIR_GLIDEN64)/src/BufferCopy/RDRAMtoColorBuffer.c \
-		$(VIDEODIR_GLIDEN64)/src/BufferCopy/RDRAMtoColorBuffer.h
-	$(CC) -std=c89 $(CHECK_CFLAGS) $(CHECK_SANITIZE) -D__LIBRETRO__ -I$(VIDEODIR_GLIDEN64)/src -I$(VIDEODIR_GLIDEN64)/src/Graphics \
+		$(VIDEODIR_GLIDEN64)/src/BufferCopy/RDRAMtoColorBuffer.h $(VIDEODIR_GLIDEN64)/src/VIUpdate.c
+	$(CC) -std=c89 -D_DEFAULT_SOURCE $(CHECK_CFLAGS) $(CHECK_SANITIZE) -D__LIBRETRO__ -I$(VIDEODIR_GLIDEN64)/src -I$(VIDEODIR_GLIDEN64)/src/Graphics \
 		-isystem $(ROOT_DIR)/libretro -isystem $(ROOT_DIR)/libretro/glsym -isystem $(LIBRETRO_COMM_DIR)/include \
 		-isystem mupen64plus-core/src -isystem mupen64plus-core/src/api \
-		tools/test_gliden64_rdram_to_cb.c $(VIDEODIR_GLIDEN64)/src/BufferCopy/RDRAMtoColorBuffer.c -o $@ $(CHECK_LDFLAGS) $(CHECK_SANITIZE)
+		tools/test_gliden64_rdram_to_cb.c $(VIDEODIR_GLIDEN64)/src/BufferCopy/RDRAMtoColorBuffer.c $(VIDEODIR_GLIDEN64)/src/VIUpdate.c -o $@ $(CHECK_LDFLAGS) -lm $(CHECK_SANITIZE)
 
 test_gliden64_fb_textures$(EXE_EXT): tools/test_gliden64_fb_textures.c $(VIDEODIR_GLIDEN64)/src/FrameBufferTextures.c \
 		$(VIDEODIR_GLIDEN64)/src/gli_fb_rdram.h

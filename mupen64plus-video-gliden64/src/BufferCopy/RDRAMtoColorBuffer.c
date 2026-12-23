@@ -7,6 +7,7 @@
 #include <gli_framebuffer.h>
 #include <gli_fb_rdram.h>
 #include <gli_rdram_to_color.h>
+#include <gli_vi_update.h>
 #include <gli_textures.h>
 #include <gli_tex.h>
 #include <gli_combiner.h>
@@ -276,34 +277,18 @@ void gli_r2cb_copy_from_rdram(u32 _address, bool _bCFB)
 	 * Both bands begin where the picture stops and end at m_height, and the twin
 	 * buffer (0076a000) is clean black over the same rows, so this is fresh paint
 	 * from the upload and not stale texture content. RDRAM holds the picture and
-	 * nothing after it. */
-	/* Resident Evil 2: fill a little past the VI's visible height.
+	 * nothing after it.
 	 *
-	 * Read back from the GPU, the cutscene buffer is painted to exactly
-	 * VI.real_height rows and not one more -- 136 in the 264x136 mode, which the
-	 * capture confirms at texture row 329 over a scale of 2.4242 -- and the
-	 * second line of dialogue is sliced through its glyphs at that boundary.
-	 *
-	 * Four rows, measured from the buffer captures rather than chosen: the text
-	 * ends at N64 row 137.8 against a visible height of 136, and stale texture
-	 * content begins at 140.3. Sixteen was the first attempt and stages four rows
-	 * of that stale content for nothing.
-	 *
-	 * Not gli_VI_GetMaxBufferHeight: that adds 154 unwritten rows in this mode, which
-	 * is where the band of noise under the picture came from. Anything below the
-	 * picture is content nobody wrote this scene, so the margin has to stay
-	 * small. */
+	 * So the rows to have are the ones that are shown, which gli_vi_re2_rows
+	 * counts: VI.real_height is rounded down, and drops the film's last row. */
 	fillHeight = VI.real_height;
 	if ((config.generalEmulation.hacks & hack_RE2) != 0)
-		fillHeight = R2CB_MIN((u32)gli_VI_GetMaxBufferHeight((u16)buf->m_width), fillHeight + 4u);
+		fillHeight = R2CB_MIN((u32)gli_VI_GetMaxBufferHeight((u16)buf->m_width), gli_vi_re2_rows(VI.extent));
 
 	maxHeight = gli_VI_GetMaxBufferHeight((u16)buf->m_width);
 	if ((config.generalEmulation.hacks & hack_RE2) != 0) {
 		if (buf->m_height > 0)
 			maxHeight = R2CB_MIN(maxHeight, (u32)buf->m_height);
-		/* fillHeight, not VI.real_height: the confirmed subtitle fix lives in
-		 * those four rows, and the VI origin sits a line inside the page in the
-		 * cutscenes, so it may well be this branch that runs there. */
 		maxHeight = R2CB_MIN(maxHeight, fillHeight);
 	}
 
@@ -332,7 +317,7 @@ void gli_r2cb_copy_buffer_from_rdram(struct FrameBuffer *_pBuffer)
 	 * Bound it to what the VI actually shows. */
 	uploadHeight = gli_VI_GetMaxBufferHeight((u16)buf->m_width);
 	if ((config.generalEmulation.hacks & hack_RE2) != 0 && VI.real_height > 0)
-		uploadHeight = R2CB_MIN(uploadHeight, VI.real_height + 4u);
+		uploadHeight = R2CB_MIN(uploadHeight, gli_vi_re2_rows(VI.extent));
 	height = cutHeight(buf->m_startAddress, uploadHeight, buf->m_width << buf->m_size >> 1);
 	copy_from_rdram(height, 1);
 }

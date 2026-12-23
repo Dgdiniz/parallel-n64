@@ -52,6 +52,10 @@ typedef struct gli_vi_source_rect
 	s32 srcWidth, srcHeight;
 } gli_vi_source_rect;
 
+/* Resident Evil 2: how many rows of a picture to have and to show, when the
+ * VI reads @_extent 1024ths of a row of it */
+u32 gli_vi_re2_rows(u32 _extent);
+
 void gli_vi_source(const gli_vi_result *_r, u32 _bufStart, u32 _bufWidth, u32 _bufHeight,
 		u32 _bufSize, f32 _bufScale, u32 _texRealHeight, gli_vi_source_rect *_o);
 
