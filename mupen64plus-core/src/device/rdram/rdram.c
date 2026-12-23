@@ -416,7 +416,19 @@ void write_rdram_dram(void* opaque, uint32_t address, uint32_t value, uint32_t m
         masked_write(&rdram->dram[addr], value, mask);
 
         /* each byte written takes the stored value's low bit as its ninth */
-        if (mask != 0)
+        if (mask == ~UINT32_C(0))
+        {
+            /* a whole word: both of its entries, at once */
+            uint32_t idx = base >> 1;
+            uint8_t bits = (value & 1) ? 3 : 0;
+            rdram_hidden_ensure(rdram);
+            if (idx + 1 < g_rdram_hidden_size)
+            {
+                g_rdram_hidden[idx] = (uint8_t)((g_rdram_hidden[idx] & ~3) | bits);
+                g_rdram_hidden[idx + 1] = (uint8_t)((g_rdram_hidden[idx + 1] & ~3) | bits);
+            }
+        }
+        else if (mask != 0)
         {
             unsigned low = 0, lsb;
             while (!((mask >> low) & 1)) low++;
