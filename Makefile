@@ -556,7 +556,10 @@ else ifeq ($(platform), emscripten)
 
    HAVE_PARALLEL = 0
    HAVE_THR_AL = 1
-   CPUFLAGS += -DNOSSE -DEMSCRIPTEN -DNO_ASM
+   # WebAssembly objects have no common symbols: under the -fcommon every C
+   # file gets below, a global defined without a value (all of glsym's
+   # pointers) is left out of its object and never found by the linker.
+   CPUFLAGS += -DNOSSE -DEMSCRIPTEN -DNO_ASM -fno-common
 
    WITH_DYNAREC =
    CC = emcc
@@ -564,7 +567,8 @@ else ifeq ($(platform), emscripten)
    HAVE_NEON = 0
    PLATFORM_EXT := unix
    STATIC_LINKING = 1
-   SOURCES_C += $(CORE_DIR)/src/device/r4300/empty_dynarec.c
+   # GLideN64 reads GL/glcorearb.h, which the toolchain has no copy of.
+   INCFLAGS_PLATFORM = -I$(ROOT_DIR)/mupen64plus-video-gliden64/src/inc
 
 # PlayStation Vita
 else ifneq (,$(findstring vita,$(platform)))

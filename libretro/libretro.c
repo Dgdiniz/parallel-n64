@@ -1587,7 +1587,7 @@ static bool emu_step_initialize(void)
    return true;
 }
 
-extern void gliden64RomOpen();
+extern int gliden64RomOpen(void);
 extern void gliden64RomClosed();
 static bool EmuThreadInit(void);
 void reinit_gfx_plugin(void)

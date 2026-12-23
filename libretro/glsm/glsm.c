@@ -2317,7 +2317,7 @@ GLboolean rglUnmapBuffer( 	GLenum target)
 {
    if (resetting_context)
       return GL_TRUE;
-#if defined(HAVE_OPENGLES)
+#if defined(HAVE_OPENGLES) && !defined(HAVE_OPENGLES3)
    return glUnmapBufferOES(target);
 #else
    return glUnmapBuffer(target);

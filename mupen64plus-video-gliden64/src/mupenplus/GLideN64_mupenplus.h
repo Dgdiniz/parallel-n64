@@ -11,6 +11,6 @@
 #ifdef __cplusplus
 extern "C"
 #endif
-void (*renderCallback)(int);
+extern void (*renderCallback)(int);
 
 #endif /* GLIDEN64_MUPENPLUS_H */
