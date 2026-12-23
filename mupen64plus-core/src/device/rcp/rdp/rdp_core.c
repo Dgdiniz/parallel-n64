@@ -23,7 +23,12 @@
 
 extern int g_rsp_task_consumes_dp;
 
+#ifdef HAVE_THR_AL
 extern int angrylion_sync_full_seen;
+#else
+/* Angrylion's RDP sets it, and no other renderer does. */
+static int angrylion_sync_full_seen;
+#endif
 
 #include <string.h>
 

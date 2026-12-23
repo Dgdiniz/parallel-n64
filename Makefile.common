@@ -677,6 +677,11 @@ RDP_EMIT_SOURCES_C := \
 
 HAVE_RDP_EMIT := 0
 
+# The RSP calls the emitter for a few microcodes, whichever renderer draws.
+ifeq ($(HAVE_GLIDEN64), 1)
+HAVE_RDP_EMIT := 1
+endif
+
 ifeq ($(HAVE_THR_AL), 1)
 CFLAGS      += -DHAVE_THR_AL
 CXXFLAGS    += -DHAVE_THR_AL
