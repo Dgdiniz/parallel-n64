@@ -114,9 +114,13 @@ extern unsigned int r4300_jit_backend;
 
 static int cp0_uses_ari64_hot_state(struct cp0* cp0)
 {
+#ifdef DYNAREC
     return (cp0->new_dynarec_hot_state != NULL)
         && (r4300_emumode == EMUMODE_DYNAREC)
         && (r4300_jit_backend == R4300_JIT_ARI64);
+#else
+    return 0;
+#endif
 }
 
 uint32_t* r4300_cp0_regs(struct cp0* cp0)

@@ -57,6 +57,9 @@ extern unsigned int r4300_jit_backend;
 /* When ari64 is the active dynarec, PC advances live in its hot state
  * (fake_pc/pcaddr); the interpreters and the Hacktarux dynarec advance the
  * precomp_instr pointer directly. */
+#ifndef DYNAREC
+#define ADD_TO_PC(x) (*r4300_pc_struct(r4300)) += x
+#else
 #define ADD_TO_PC(x) \
     if (!(r4300_jit_backend == R4300_JIT_ARI64 && r4300->emumode == EMUMODE_DYNAREC)) \
       (*r4300_pc_struct(r4300)) += x; \
@@ -65,6 +68,7 @@ extern unsigned int r4300_jit_backend;
       assert(*r4300_pc_struct(r4300) == &r4300->new_dynarec_hot_state.fake_pc); \
       r4300->new_dynarec_hot_state.pcaddr += x*4; \
     }
+#endif
 #define DECLARE_INSTRUCTION(name) void cached_interp_##name(void)
 
 #define DECLARE_JUMP(name, destination, condition, link, likely, cop1) \

@@ -283,8 +283,12 @@ void run_r4300(struct r4300_core* r4300)
  * load time), so this is a cheap branch, not a hot-path hazard. */
 static int r4300_uses_ari64_hot_state(struct r4300_core* r4300)
 {
+#ifdef DYNAREC
     return (r4300->emumode == EMUMODE_DYNAREC)
         && (r4300_jit_backend == R4300_JIT_ARI64);
+#else
+    return 0;
+#endif
 }
 
 int64_t* r4300_regs(struct r4300_core* r4300)

@@ -69,9 +69,12 @@ struct precomp_instr
     } f;
     uint32_t addr; /* word-aligned instruction address in r4300 address space */
 
-    /* these fields are recomp specific */
+#ifdef DYNAREC
+    /* these fields are recomp specific. Where nothing recompiles they were
+     * four fifths of each instruction the interpreter walks through. */
     unsigned int local_addr; /* byte offset to start of corresponding x86_64 instructions, from start of code block */
     struct reg_cache reg_cache_infos;
+#endif
 };
 
 struct precomp_block
