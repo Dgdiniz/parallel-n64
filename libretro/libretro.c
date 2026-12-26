@@ -4645,9 +4645,21 @@ static void glsm_enter(void)
 #define RETRO_AV_ENABLE_AUDIO (1 << 1)
 #endif
 
+/* The frontend was given the main memory since the last frame, and may have
+ * written over code the game has already run. The interpreter keeps that code
+ * decoded, and the console's own writes tell it what to decode again; a write
+ * made through a pointer does not. */
+static bool rdram_given = false;
+
 void retro_run (void)
 {
    static bool updated = false;
+
+   if (rdram_given)
+   {
+      rdram_given = false;
+      invalidate_r4300_cached_code(&g_dev.r4300, 0, 0);
+   }
 
    /* Per-frame run-ahead / rewind hidden-frame detection.  The frontend
     * toggles RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE around every
@@ -4877,7 +4889,9 @@ void *retro_get_memory_data(unsigned type)
 {
    switch (type)
    {
-   case RETRO_MEMORY_SYSTEM_RAM: return g_dev.rdram.dram;
+   case RETRO_MEMORY_SYSTEM_RAM:
+      rdram_given = true;
+      return g_dev.rdram.dram;
    case RETRO_MEMORY_SAVE_RAM:   return &saved_memory;
    }
 
