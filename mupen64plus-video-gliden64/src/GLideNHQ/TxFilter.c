@@ -232,6 +232,7 @@ static uint32 enhancement(const txfilter *f, int srcwidth, int srcheight, int *s
 			return HQ2X_ENHANCEMENT;
 		}
 		return 0;
+#ifndef NO_XBRZ
 	case BRZ3X_ENHANCEMENT:
 	case BRZ4X_ENHANCEMENT:
 	case BRZ5X_ENHANCEMENT:
@@ -249,6 +250,7 @@ static uint32 enhancement(const txfilter *f, int srcwidth, int srcheight, int *s
 		}
 		return 0;
 	}
+#endif
 	default:
 		if (half) {
 			*scale = 2;

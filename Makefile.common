@@ -520,6 +520,16 @@ SOURCES_C     += $(VIDEODIR_PARALLEL)/parallel-rdp/parallel-rdp/temporal_upscale
 endif
 INCFLAGS      += -I$(VIDEODIR_PARALLEL)/parallel-rdp/vulkan-headers/include -I$(VIDEODIR_PARALLEL)/parallel-rdp/parallel-rdp -I$(CORE_DIR)/src/api -I$(VIDEODIR_GLIDEN64)/src/Graphics/VulkanContext
 
+# The xBRZ texture filter is under the GNU GPL version 3, and GLideN64 under
+# version 2: a build that is handed out leaves it out with HAVE_XBRZ=0.
+HAVE_XBRZ ?= 1
+ifeq ($(HAVE_XBRZ), 1)
+SOURCES_C += $(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters_xbrz.c
+else
+CFLAGS    += -DNO_XBRZ
+CXXFLAGS  += -DNO_XBRZ
+endif
+
 # GLideNHQ's texture filters, its gzip files, its resampler, its quantizer,
 # its image files, its checksums, pool and buffers, and its texture caches
 # (C89)
@@ -527,7 +537,6 @@ SOURCES_C += $(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters.c \
 	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters_2xsai.c \
 	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters_hq2x.c \
 	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters_hq4x.c \
-	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TextureFilters_xbrz.c \
 	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxGz.c \
 	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxReSample.c \
 	$(VIDEODIR_GLIDEN64)/src/GLideNHQ/TxQuantize.c \

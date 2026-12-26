@@ -441,6 +441,7 @@ void filter_8888(uint32 *src, uint32 srcwidth, uint32 srcheight, uint32 *dest, u
 		src = scratch0;
 	}
 	switch (filter & ENHANCEMENT_MASK) {
+#ifndef NO_XBRZ
 	case BRZ2X_ENHANCEMENT:
 		xbrz_scale_abgr(2, src, dest, (int)srcwidth, (int)srcheight);
 	return;
@@ -456,6 +457,7 @@ void filter_8888(uint32 *src, uint32 srcwidth, uint32 srcheight, uint32 *dest, u
 	case BRZ6X_ENHANCEMENT:
 		xbrz_scale_abgr(6, src, dest, (int)srcwidth, (int)srcheight);
 		return;
+#endif
 	case HQ4X_ENHANCEMENT:
 		hq4x_8888((uint8*)src, (uint8*)dest, srcwidth, srcheight, srcwidth, (srcwidth << 4));
 	return;
